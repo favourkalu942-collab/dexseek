@@ -20,6 +20,52 @@
   // Suggestions for the location field. Any text is accepted.
   const NIGERIA_CITIES = ['Lagos', 'Abuja', 'Port Harcourt', 'Kano', 'Ibadan', 'Benin City', 'Enugu', 'Kaduna', 'Abeokuta', 'Ilorin', 'Jos', 'Owerri', 'Uyo', 'Calabar', 'Warri', 'Onitsha', 'Akure', 'Osogbo', 'Ogbomoso', 'Ile-Ife', 'Ado-Ekiti', 'Asaba', 'Maiduguri', 'Sokoto', 'Zaria', 'Bauchi', 'Makurdi', 'Lokoja', 'Yola', 'Minna', 'Abakaliki', 'Umuahia', 'Aba', 'Awka', 'Lafia', 'Gombe', 'Yenagoa', 'Katsina', 'Birnin Kebbi', 'Dutse', 'Jalingo', 'Damaturu', 'Gusau'];
   const AREAS = ['Oluyole', 'Akala Express', 'Apata', 'Mokola', 'Sango', 'Jericho', 'Iwo Road', 'Molete', 'Iyaganku', 'Eleyele', 'Samonda', 'Bashorun', 'Moniya', 'Agbowo', 'Ologuneru', 'Apete', 'Challenge', 'Ring Road', 'Dugbe', 'Agodi GRA', 'Bodija', 'Akobo'];
+  // More Ibadan places shown in the location picker. Searches for these count as Ibadan.
+  const IBADAN_MORE_AREAS = ['Ojoo', 'Orogun', 'Ekotedo', 'Adamasingba', 'Oke Ado', 'Oke Bola', 'Felele', 'Odo Ona', 'New Garage', 'Olodo', 'Alakia', 'Idi Ape', 'Mapo', 'Oja Oba', 'Beere', 'Kudeti', 'Oke Itunu', 'Elebu', 'Olomi', 'Ijokodo', 'Omi Adio', 'Idi Ishin', 'Ososami', 'Old Ife Road', 'Oke Aremo', 'Odogbo', 'Lagelu', 'Akinyele', 'Arulogun', 'Kongi', 'Ajibode', 'University of Ibadan'];
+  LIVE_CITY_EXTRA_AREAS.push(...IBADAN_MORE_AREAS);
+  const IBADAN_PICKER_AREAS = Array.from(new Set([...AREAS, ...IBADAN_MORE_AREAS])).sort((a, b) => a.localeCompare(b));
+
+  // Every Nigerian state (and the FCT) with its main cities and towns, for the State > City > Area picker.
+  const NG_STATES = [
+    { name: 'Abia', cities: ['Umuahia', 'Aba', 'Ohafia', 'Arochukwu', 'Bende'] },
+    { name: 'Adamawa', cities: ['Yola', 'Jimeta', 'Mubi', 'Numan', 'Ganye'] },
+    { name: 'Akwa Ibom', cities: ['Uyo', 'Eket', 'Ikot Ekpene', 'Oron', 'Abak'] },
+    { name: 'Anambra', cities: ['Awka', 'Onitsha', 'Nnewi', 'Ekwulobia', 'Ihiala'] },
+    { name: 'Bauchi', cities: ['Bauchi', 'Azare', 'Misau', 'Jama\'are'] },
+    { name: 'Bayelsa', cities: ['Yenagoa', 'Brass', 'Ogbia', 'Sagbama'] },
+    { name: 'Benue', cities: ['Makurdi', 'Gboko', 'Otukpo', 'Katsina-Ala'] },
+    { name: 'Borno', cities: ['Maiduguri', 'Biu', 'Bama', 'Monguno'] },
+    { name: 'Cross River', cities: ['Calabar', 'Ikom', 'Ogoja', 'Obudu', 'Ugep'] },
+    { name: 'Delta', cities: ['Asaba', 'Warri', 'Sapele', 'Ughelli', 'Agbor', 'Effurun'] },
+    { name: 'Ebonyi', cities: ['Abakaliki', 'Afikpo', 'Onueke', 'Ezza'] },
+    { name: 'Edo', cities: ['Benin City', 'Auchi', 'Ekpoma', 'Uromi', 'Igarra'] },
+    { name: 'Ekiti', cities: ['Ado-Ekiti', 'Ikere-Ekiti', 'Ijero-Ekiti', 'Ikole-Ekiti', 'Efon-Alaaye'] },
+    { name: 'Enugu', cities: ['Enugu', 'Nsukka', 'Agbani', 'Oji River', 'Udi'] },
+    { name: 'FCT (Abuja)', cities: ['Garki', 'Wuse', 'Maitama', 'Asokoro', 'Gwarinpa', 'Kubwa', 'Lugbe', 'Gwagwalada', 'Bwari', 'Kuje'] },
+    { name: 'Gombe', cities: ['Gombe', 'Kumo', 'Billiri', 'Kaltungo'] },
+    { name: 'Imo', cities: ['Owerri', 'Orlu', 'Okigwe', 'Oguta', 'Mbaise'] },
+    { name: 'Jigawa', cities: ['Dutse', 'Hadejia', 'Gumel', 'Kazaure', 'Birnin Kudu'] },
+    { name: 'Kaduna', cities: ['Kaduna', 'Zaria', 'Kafanchan', 'Kagoro', 'Saminaka'] },
+    { name: 'Kano', cities: ['Kano', 'Wudil', 'Gaya', 'Bichi', 'Rano'] },
+    { name: 'Katsina', cities: ['Katsina', 'Daura', 'Funtua', 'Malumfashi', 'Dutsin-Ma'] },
+    { name: 'Kebbi', cities: ['Birnin Kebbi', 'Argungu', 'Yauri', 'Zuru', 'Jega'] },
+    { name: 'Kogi', cities: ['Lokoja', 'Okene', 'Kabba', 'Idah', 'Anyigba'] },
+    { name: 'Kwara', cities: ['Ilorin', 'Offa', 'Omu-Aran', 'Jebba', 'Lafiagi'] },
+    { name: 'Lagos', cities: ['Ikeja', 'Lagos Island', 'Victoria Island', 'Lekki', 'Ajah', 'Surulere', 'Yaba', 'Ikoyi', 'Maryland', 'Gbagada', 'Ogba', 'Festac', 'Apapa', 'Ikorodu', 'Epe', 'Badagry', 'Alimosho', 'Oshodi', 'Mushin', 'Agege'] },
+    { name: 'Nasarawa', cities: ['Lafia', 'Keffi', 'Akwanga', 'Karu', 'Nasarawa'] },
+    { name: 'Niger', cities: ['Minna', 'Bida', 'Suleja', 'Kontagora', 'New Bussa'] },
+    { name: 'Ogun', cities: ['Abeokuta', 'Ijebu-Ode', 'Sagamu', 'Ota', 'Ilaro', 'Mowe', 'Ibafo'] },
+    { name: 'Ondo', cities: ['Akure', 'Ondo', 'Owo', 'Ikare', 'Okitipupa'] },
+    { name: 'Osun', cities: ['Osogbo', 'Ile-Ife', 'Ilesa', 'Ede', 'Iwo', 'Ikirun'] },
+    { name: 'Oyo', cities: ['Ibadan', 'Ogbomoso', 'Oyo', 'Iseyin', 'Saki', 'Igboho', 'Eruwa', 'Igbo-Ora'] },
+    { name: 'Plateau', cities: ['Jos', 'Bukuru', 'Pankshin', 'Shendam', 'Langtang'] },
+    { name: 'Rivers', cities: ['Port Harcourt', 'Obio-Akpor', 'Bonny', 'Eleme', 'Omoku', 'Ahoada'] },
+    { name: 'Sokoto', cities: ['Sokoto', 'Tambuwal', 'Wurno', 'Gwadabawa'] },
+    { name: 'Taraba', cities: ['Jalingo', 'Wukari', 'Takum', 'Bali', 'Serti'] },
+    { name: 'Yobe', cities: ['Damaturu', 'Potiskum', 'Gashua', 'Nguru', 'Geidam'] },
+    { name: 'Zamfara', cities: ['Gusau', 'Kaura Namoda', 'Talata Mafara', 'Anka'] },
+  ];
+  const LIVE_STATE = 'Oyo';
 
   const CATEGORIES = [
     { id: 'hair-beauty', keywords: 'hairstylist hair stylist braider braids barber salon hairdresser haircut', name: 'Hair and Beauty', icon: 'scissors', img: '1702236240794-58dc4c6895e5', popular: ['Knotless braids', 'Haircut & beard trim', 'Wig installation'] },
@@ -209,5 +255,5 @@
     other: ['The gate came out beautiful and strong. Installation was quick.', 'Burglary proofs for all our windows done in three days.', 'Fixed our broken railing the same day I called.', 'Good welding work and fair pricing.'],
   };
 
-  window.DS_DATA = { U, IMG, LIVE_CITY, LIVE_CITY_EXTRA_AREAS, NIGERIA_CITIES, AREAS, CATEGORIES, ARTISANS, AUTHORS, REVIEW_TEXT };
+  window.DS_DATA = { U, IMG, LIVE_CITY, LIVE_STATE, LIVE_CITY_EXTRA_AREAS, NIGERIA_CITIES, AREAS, IBADAN_PICKER_AREAS, NG_STATES, CATEGORIES, ARTISANS, AUTHORS, REVIEW_TEXT };
 })();

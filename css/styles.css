@@ -208,6 +208,25 @@ p { margin: 0 0 1em; }
 .searchbar .sb-field + .sb-field { border-left: 1px solid var(--line); }
 .searchbar .sb-field .icon { color: var(--muted-2); }
 .searchbar input { border: 0; outline: 0; width: 100%; min-height: 48px; background: transparent; }
+/* Location picker (State > City > Area) */
+.hero { overflow: visible; }
+.lp { position: relative; }
+.lp-clear { border: 0; background: transparent; color: var(--muted-2); padding: 6px; border-radius: 8px; cursor: pointer; display: inline-grid; place-items: center; }
+.lp-clear:hover { background: var(--line-2); color: var(--text); }
+.lp-panel { position: absolute; top: calc(100% + 14px); left: 0; width: min(380px, 92vw); background: #fff; color: var(--text); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-lg); z-index: 50; overflow: hidden; text-align: left; }
+.lp-head { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--line-2); min-height: 48px; }
+.lp-title { font-weight: 700; font-size: .95rem; }
+.lp-back { display: inline-flex; align-items: center; gap: 2px; border: 0; background: var(--blue-50); color: var(--blue-600); font-weight: 600; font-size: .82rem; padding: 5px 10px 5px 6px; border-radius: 99px; cursor: pointer; }
+.lp-back:hover { background: var(--blue-100); }
+.lp-list { list-style: none; margin: 0; padding: 6px; max-height: 340px; overflow-y: auto; }
+.lp-row { width: 100%; display: flex; align-items: center; gap: 10px; border: 0; background: transparent; text-align: left; padding: 10px 12px; border-radius: 10px; cursor: pointer; color: var(--text); font: inherit; }
+.lp-row:hover, .lp-row:focus-visible { background: var(--blue-50); outline: 0; }
+.lp-row .icon { color: var(--muted-2); flex: none; }
+.lp-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.lp-label { font-weight: 600; font-size: .94rem; }
+.lp-sub { color: var(--muted); font-size: .8rem; }
+.lp-live { background: var(--success-50); color: var(--success); font-size: .72rem; font-weight: 700; padding: 3px 8px; border-radius: 99px; flex: none; }
+.lp-empty { padding: 14px 12px; color: var(--muted); font-size: .9rem; }
 .hero-cta { display: flex; gap: 12px; margin-top: 18px; flex-wrap: wrap; align-items: center; }
 .hero-pop { font-size: .88rem; color: #B9C6E2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .hero-pop button { background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .22); color: #fff; border-radius: 99px; padding: 4px 12px; cursor: pointer; font-size: .82rem; }

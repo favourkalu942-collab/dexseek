@@ -216,6 +216,11 @@ function parseLocation(loc) {
   const raw = String(loc || '').trim();
   const l = norm(raw);
   if (!l) return { ok: true, area: '', place: '' };
+  // Values from the State > City > Area picker end in a state name, e.g. "Ikeja, Lagos" or "Bodija, Ibadan, Oyo".
+  const parts = raw.split(',').map(p => p.trim()).filter(Boolean);
+  const state = parts.length > 1 && D.NG_STATES.find(st => norm(st.name) === norm(parts[parts.length - 1]));
+  if (state && state.name !== D.LIVE_STATE) return { ok: false, area: '', place: parts[0] };
+  if (state && parts.length === 2 && norm(parts[0]) !== norm(D.LIVE_CITY)) return { ok: false, area: '', place: parts[0] };
   const area = D.AREAS.find(a => hasWord(l, a));
   if (area) return { ok: true, area, place: area };
   if (l.includes('other area') || l.includes('ibadan')) return { ok: true, area: '', place: raw.split(',')[0].trim() };

@@ -1,7 +1,76 @@
 /* Public pages: home, search, artisan profile, safety tips, support, become an artisan */
 const catCount = (cid, s) => visibleArtisans(s).filter(a => a.category === cid).length;
-// Suggestions only: the field accepts any Nigerian city or area. parseLocation() decides what has results.
-const LOC_OPTIONS = Array.from(new Set([...D.NIGERIA_CITIES, ...D.AREAS.map(a => `${a}, ${D.LIVE_CITY}`), 'Other area in Ibadan']));
+/* Location picker: State > City > Area. Every state is listed; only Oyo > Ibadan has artisans for now.
+   Typing still works: it searches states, cities and Ibadan areas, and any free text is accepted.
+   parseLocation() decides what has results. */
+const LIVE_STATE_OBJ = D.NG_STATES.find(st => st.name === D.LIVE_STATE);
+const STATE_LIST = [LIVE_STATE_OBJ, ...D.NG_STATES.filter(st => st !== LIVE_STATE_OBJ)];
+const LOC_INDEX = [
+  ...D.NG_STATES.map(st => ({ kind: 'state', label: st.name + (st.name.startsWith('FCT') ? '' : ' State'), sub: 'State', state: st })),
+  ...D.NG_STATES.flatMap(st => st.cities.map(c => ({ kind: 'city', label: c, sub: st.name + (st.name.startsWith('FCT') ? '' : ' State'), state: st, city: c }))),
+  ...D.IBADAN_PICKER_AREAS.map(a => ({ kind: 'area', label: a, sub: `${D.LIVE_CITY}, ${D.LIVE_STATE} State`, state: LIVE_STATE_OBJ, city: D.LIVE_CITY, area: a })),
+];
+const stateLabel = (st) => st.name + (st.name.startsWith('FCT') ? '' : ' State');
+
+function LocationPicker({ value, onChange }) {
+  const [open, setOpen] = useState(false);
+  const [level, setLevel] = useState({}); // {} = states, { state } = cities, { state, city } = areas
+  const [typing, setTyping] = useState(false);
+  const wrap = useRef();
+  useEffect(() => {
+    if (!open) return;
+    const off = (e) => { if (wrap.current && !wrap.current.contains(e.target)) setOpen(false); };
+    const esc = (e) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', off); document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', off); document.removeEventListener('keydown', esc); };
+  }, [open]);
+  const pick = (v) => { onChange(v); setOpen(false); setTyping(false); setLevel({}); };
+  const isLive = (st, city) => st.name === D.LIVE_STATE && (!city || city === D.LIVE_CITY);
+  const choose = (o) => {
+    if (o.kind === 'state') { setTyping(false); setLevel({ state: o.state }); return; }
+    if (o.kind === 'city') {
+      if (o.city === D.LIVE_CITY) { setTyping(false); setLevel({ state: o.state, city: o.city }); return; }
+      pick(`${o.city}, ${o.state.name}`); return;
+    }
+    pick(`${o.area}, ${D.LIVE_CITY}, ${D.LIVE_STATE}`);
+  };
+  const q = norm(value);
+  const results = typing && q ? LOC_INDEX.filter(o => norm(o.label).includes(q) || norm(o.label + ' ' + o.sub).includes(q)).slice(0, 40) : null;
+  const liveTag = html`<span class="lp-live">Live</span>`;
+  const row = (key, label, sub, onClick, live, drill) => html`<li key=${key}><button type="button" class="lp-row" onClick=${onClick}>
+      <span class="lp-text"><span class="lp-label">${label}</span>${sub ? html`<span class="lp-sub">${sub}</span>` : null}</span>
+      ${live ? liveTag : null}${drill ? html`<${Icon} name="chevronRight" size=${16} />` : null}
+    </button></li>`;
+
+  let head, items;
+  if (results) {
+    head = html`<span class="lp-title">Matching places</span>`;
+    items = results.length ? results.map((o, i) => row(i, o.label, o.sub, () => choose(o), isLive(o.state, o.city), o.kind === 'state' || o.city === D.LIVE_CITY && o.kind === 'city'))
+      : [html`<li key="none" class="lp-empty">No match. Press Search to look for "${value}" anyway.</li>`];
+  } else if (level.city) {
+    head = html`<button type="button" class="lp-back" onClick=${() => setLevel({ state: level.state })}><${Icon} name="chevronLeft" size=${16} />${stateLabel(level.state)}</button><span class="lp-title">${level.city}</span>`;
+    items = [row('all', `All of ${level.city}`, 'Every area', () => pick(`${level.city}, ${level.state.name}`), true),
+      ...D.IBADAN_PICKER_AREAS.map(a => row(a, a, null, () => pick(`${a}, ${level.city}, ${level.state.name}`)))];
+  } else if (level.state) {
+    head = html`<button type="button" class="lp-back" onClick=${() => setLevel({})}><${Icon} name="chevronLeft" size=${16} />All states</button><span class="lp-title">${stateLabel(level.state)}</span>`;
+    items = level.state.cities.map(c => row(c, c, isLive(level.state, c) ? 'Choose an area' : 'Coming soon', () => choose({ kind: 'city', state: level.state, city: c }), isLive(level.state, c), c === D.LIVE_CITY && level.state.name === D.LIVE_STATE));
+  } else {
+    head = html`<span class="lp-title">Choose your state</span>`;
+    items = STATE_LIST.map(st => row(st.name, stateLabel(st), isLive(st) ? 'Artisans available in Ibadan' : 'Coming soon', () => setLevel({ state: st }), isLive(st), true));
+  }
+
+  return html`<div class="sb-field lp" ref=${wrap}>
+    <${Icon} name="pin" />
+    <input value=${value} placeholder="State, city or area" aria-label="State, city or area" autoComplete="off" role="combobox" aria-expanded=${open}
+      onFocus=${() => setOpen(true)} onClick=${() => setOpen(true)} onKeyDown=${(e) => { if (e.key === 'Enter') setOpen(false); }}
+      onInput=${(e) => { onChange(e.target.value); setTyping(true); setOpen(true); }} />
+    ${value ? html`<button type="button" class="lp-clear" aria-label="Clear location" onClick=${() => { onChange(''); setLevel({}); setTyping(false); setOpen(true); }}><${Icon} name="x" size=${16} /></button>` : null}
+    ${open ? html`<div class="lp-panel" role="listbox">
+      <div class="lp-head">${head}</div>
+      <ul class="lp-list">${items}</ul>
+    </div>` : null}
+  </div>`;
+}
 
 function SearchBar({ initialQ = '', initialLoc = '', compact }) {
   const [q, setQ] = useState(initialQ);
@@ -12,11 +81,9 @@ function SearchBar({ initialQ = '', initialLoc = '', compact }) {
   return html`<div>
     <form class="searchbar" onSubmit=${submit} role="search">
       <div class="sb-field"><${Icon} name="search" /><input list="ds-services" value=${q} onInput=${(e) => setQ(e.target.value)} placeholder="What do you need done?" aria-label="What do you need done?" /></div>
-      <div class="sb-field"><${Icon} name="pin" /><input list="ds-locs" value=${loc} onInput=${(e) => setLoc(e.target.value)} placeholder="City or area" aria-label="City or area" autoComplete="address-level2" /></div>
+      <${LocationPicker} value=${loc} onChange=${setLoc} />
       <button class=${'btn btn-primary' + (compact ? '' : ' btn-lg')} type="submit"><${Icon} name="search" />Search</button>
-      <datalist id="ds-services">${suggestions.map(x => html`<option key=${x} value=${x} />`)}</datalist>
-      <datalist id="ds-locs">${LOC_OPTIONS.map(x => html`<option key=${x} value=${x} />`)}</datalist>
-    </form>
+      <datalist id="ds-services">${suggestions.map(x => html`<option key=${x} value=${x} />`)}</datalist>    </form>
   </div>`;
 }
 
